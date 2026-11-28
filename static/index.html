@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinançasPI — Controle de Despesas Mensal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ================================================================== -->
+    <!-- PARTE 1: TELA INICIAL (PERGUNTAS: NOME E RENDA MENSAL)             -->
+    <!-- ================================================================== -->
+    <section id="etapaBoasVindas" class="welcome-screen">
+        <div class="welcome-card">
+            <div class="welcome-badge">💰 Projeto Integrador • Programação Web</div>
+            <h1>Bem-vindo ao seu Controle Financeiro</h1>
+            <p class="welcome-subtitle">Responda às duas perguntas abaixo para configurar seu painel mensal personalizado:</p>
+
+            <form id="formBoasVindas" class="welcome-form">
+                <div class="question-block">
+                    <label for="inputNomeInicial">1. Qual é o seu nome?</label>
+                    <input
+                        type="text"
+                        id="inputNomeInicial"
+                        placeholder="Digite seu nome completo ou primeiro nome..."
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="question-block">
+                    <label for="inputRendaInicial">2. Qual é a sua renda mensal (R$)?</label>
+                    <div class="currency-input-wrapper">
+                        <span class="currency-prefix">R$</span>
+                        <input
+                            type="number"
+                            id="inputRendaInicial"
+                            step="0.01"
+                            min="0.01"
+                            placeholder="Ex: 3500.00"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-start">
+                    Continuar para o Painel de Gastos ➔
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PARTE 2: PAINEL DINÂMICO DE GASTOS POR TÓPICOS                     -->
+    <!-- ================================================================== -->
+    <div id="etapaPainel" class="app-wrapper hidden">
+        <header class="topbar">
+            <div class="container topbar-content">
+                <div class="user-greeting">
+                    <div class="avatar-circle" id="avatarInicial">U</div>
+                    <div>
+                        <h1 id="saudacaoUsuario">Olá, Usuário! 👋</h1>
+                        <p>Organize seus gastos mensais por tópicos</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="month-selector" title="Mês atual sincronizado em tempo real">
+                        <span>📅 Mês Atual:</span>
+                        <strong id="mesTempoReal" class="month-realtime-badge">--</strong>
+                    </div>
+                    <button type="button" class="btn-outline-light" id="btnVoltarEtapa1" title="Alterar Nome ou Renda Mensal">
+                        ✏️ Alterar Nome / Renda
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Cartões Superiores de Resumo -->
+            <section class="dashboard-cards">
+                <div class="card card-salario">
+                    <div class="card-header">
+                        <span>Renda Mensal</span>
+                        <span class="card-icon">💵</span>
+                    </div>
+                    <h2 id="valorSalario">R$ 0,00</h2>
+                    <small class="card-hint">Base de cálculo do mês</small>
+                </div>
+
+                <div class="card card-gastos">
+                    <div class="card-header">
+                        <span>Total de Gastos</span>
+                        <span class="card-icon">📉</span>
+                    </div>
+                    <h2 id="valorTotalGastos">R$ 0,00</h2>
+                    <small id="detalheStatusGastos" class="card-hint">Pago: R$ 0,00 | Não Pago: R$ 0,00</small>
+                </div>
+
+                <div class="card card-saldo" id="cardSaldo">
+                    <div class="card-header">
+                        <span>Saldo Disponível</span>
+                        <span class="badge" id="badgeSituacao">Equilibrado</span>
+                    </div>
+                    <h2 id="valorSaldoRestante">R$ 0,00</h2>
+                    <small id="alertaOrcamento" class="card-hint">Suas finanças estão em dia</small>
+                </div>
+            </section>
+
+            <!-- Barra de Progresso Geral -->
+            <section class="progress-section">
+                <div class="progress-info">
+                    <span>Termômetro da Renda Mensal</span>
+                    <strong id="textoPercentual">0% utilizado</strong>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="barraProgresso" class="progress-bar-fill" style="width: 0%"></div>
+                </div>
+            </section>
+
+            <!-- Seção Dinâmica para Adicionar Gasto por Tópico -->
+            <section class="add-expense-card">
+                <div class="add-expense-header">
+                    <div>
+                        <h3 id="tituloFormDespesa">➕ Adicionar Novo Gasto</h3>
+                        <p>Escolha, adicione ou remova tópicos abaixo e selecione uma opção ou clique em <strong>"Outro"</strong> para digitar</p>
+                    </div>
+                    <button type="button" id="btnCancelarEdicao" class="btn-secondary hidden">Cancelar Edição</button>
+                </div>
+
+                <form id="formDespesa">
+                    <input type="hidden" id="despesaId">
+
+                    <!-- 1. Escolha, Adição e Remoção de Tópicos -->
+                    <div class="step-header-row">
+                        <div class="step-label">1. Escolha o Tópico do Gasto (adicione novos ou remova no ✕):</div>
+                        <button type="button" id="btnAbrirNovoTopico" class="btn-add-topic">+ Novo Tópico</button>
+                    </div>
+
+                    <!-- Formulário rápido para adicionar novo tópico -->
+                    <div id="boxNovoTopico" class="new-topic-box hidden">
+                        <input
+                            type="text"
+                            id="inputNovoTopico"
+                            placeholder="Nome do novo tópico (ex: Transporte, Saúde, Pets...)"
+                            autocomplete="off"
+                        >
+                        <button type="button" id="btnConfirmarNovoTopico" class="btn-confirm-topic">Criar Tópico</button>
+                        <button type="button" id="btnCancelarNovoTopico" class="btn-cancel-topic">Cancelar</button>
+                    </div>
+
+                    <div class="topic-tabs" id="topicTabs">
+                        <!-- Renderizado dinamicamente com botão de selecionar e botão ✕ para remover -->
+                    </div>
+
+                    <!-- 2. Opções Pré-estabelecidas do Tópico + Botão "Outro" -->
+                    <div class="step-label">2. Selecione o Gasto (ou clique em "Outro" para escrever):</div>
+                    <div id="presetChipsContainer" class="preset-chips"></div>
+
+                    <!-- Campo para digitar quando clicar em "Outro" -->
+                    <div id="campoOutroWrapper" class="custom-input-wrapper hidden">
+                        <label for="inputDescricaoOutro">✍️ Digite o nome do gasto:</label>
+                        <input
+                            type="text"
+                            id="inputDescricaoOutro"
+                            placeholder="Escreva aqui o nome da despesa..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <!-- 3. Valor, Dia de Vencimento e Botão Salvar -->
+                    <div class="expense-inputs-row">
+                        <div class="form-group">
+                            <label for="valor">Valor (R$) *</label>
+                            <input type="number" id="valor" step="0.01" min="0.01" placeholder="Ex: 150.00" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="diaVencimento">Dia de Vencimento *</label>
+                            <input
+                                type="number"
+                                id="diaVencimento"
+                                min="1"
+                                max="31"
+                                step="1"
+                                placeholder="Dia (1 a 31) - Ex: 10"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group form-group-btn">
+                            <button type="submit" class="btn-primary" id="btnSalvarDespesa">
+                                + Adicionar Gasto
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Quadro Dinâmico Estilo Excel: Gastos Separados por Tópicos -->
+            <section class="topics-showcase">
+                <div class="section-title-bar">
+                    <h3>📊 Seus Gastos Separados por Tópico (Planilha de Controle)</h3>
+                    <span class="section-subtitle">Clique em <strong>Pago</strong> ou <strong>Não Pago</strong> diretamente na tabela de cada tópico</span>
+                </div>
+
+                <div class="topics-grid" id="gridTopicos">
+                    <!-- Renderizado dinamicamente em formato de planilha (Nome do Gasto | Valor | Pago) -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
